@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import {HttpClient} from "@angular/common/http";
-import {CustomerService} from "../services/customer.service";
-import {catchError, map, Observable, throwError} from "rxjs";
-import {Customer} from "../model/customer.model";
-import {FormBuilder, FormGroup} from "@angular/forms";
-import {Router} from "@angular/router";
+import { HttpClient } from "@angular/common/http";
+import { CustomerService } from "../services/customer.service";
+import { catchError, map, Observable, throwError } from "rxjs";
+import { Customer } from "../model/customer.model";
+import { FormBuilder, FormGroup } from "@angular/forms";
+import { Router } from "@angular/router";
+import { AuthService } from "../services/auth.service"; // Importation indispensable
 
 @Component({
   selector: 'app-customers',
@@ -15,7 +16,12 @@ export class CustomersComponent implements OnInit {
   customers! : Observable<Array<Customer>>;
   errorMessage!: string;
   searchFormGroup : FormGroup | undefined;
-  constructor(private customerService : CustomerService, private fb : FormBuilder, private router : Router) { }
+
+  // On ajoute 'public authService' pour permettre l'utilisation des rôles dans le HTML
+  constructor(private customerService : CustomerService,
+              private fb : FormBuilder,
+              private router : Router,
+              public authService : AuthService) { }
 
   ngOnInit(): void {
     this.searchFormGroup=this.fb.group({
@@ -23,6 +29,7 @@ export class CustomersComponent implements OnInit {
     });
     this.handleSearchCustomers();
   }
+
   handleSearchCustomers() {
     let kw=this.searchFormGroup?.value.keyword;
     this.customers=this.customerService.searchCustomers(kw).pipe(
@@ -41,7 +48,7 @@ export class CustomersComponent implements OnInit {
         this.customers=this.customers.pipe(
           map(data=>{
             let index=data.indexOf(c);
-            data.slice(index,1)
+            data.splice(index,1) // Correction : splice au lieu de slice pour supprimer
             return data;
           })
         );
@@ -53,6 +60,6 @@ export class CustomersComponent implements OnInit {
   }
 
   handleCustomerAccounts(customer: Customer) {
-    this.router.navigateByUrl("/customer-accounts/"+customer.id,{state :customer});
+    this.router.navigateByUrl("/admin/customer-accounts/"+customer.id,{state :customer}); // Correction du chemin admin
   }
 }
